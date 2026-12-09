@@ -1,0 +1,33 @@
+// Configuración de Prisma (no borrar estos dos bloques)
+
+// Genera el código JavaScript para usar la BD desde el servidor
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Tipo de base de datos (la dirección está en .env)
+datasource db {
+  provider = "postgresql"
+}
+
+// Roles posibles de un cliente (fase 8)
+enum TipoCliente {
+  ADMINISTRADOR
+  USUARIO
+}
+
+model Cliente {
+  id              Int         @id @default(autoincrement())
+  rut             String?     @unique
+  nombre          String
+  telefono        String?
+  email           String      @unique
+  passwordHash    String
+  emailVerificado Boolean     @default(false)
+  tipo            TipoCliente @default(USUARIO)
+  fechaRegistro   DateTime    @default(now())
+  actualizadoEn   DateTime    @updatedAt
+
+  @@map("clientes")
+}
