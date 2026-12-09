@@ -1,5 +1,5 @@
 /* servidor  */
-
+require('dotenv/config');
 const express = require ('express');
 const app= express();/* app es el servidor , pero genreal lo llamann app  */
 const PUERTO = 8000;
