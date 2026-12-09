@@ -4,6 +4,8 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  generatedFileExtension = "mts"
+  importFileExtension    = "mts"
 }
 
 // Tipo de base de datos (la dirección está en .env)

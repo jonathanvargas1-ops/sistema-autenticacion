@@ -5,7 +5,7 @@ require('dotenv/config');
 
 // traer las piezas
 const { PrismaPg } = require('@prisma/adapter-pg');               // el "enchufe" a PostgreSQL (libreria de node_modules)
-const { PrismaClient } = require('../generated/prisma/client.ts'); // el cliente que genero Prisma con mi modelo Cliente
+const { PrismaClient } = require('../generated/prisma/client.mts'); // el cliente que genero Prisma con mi modelo Cliente
 
 // armar la conexion
 const adaptador = new PrismaPg({ connectionString: process.env.DATABASE_URL }); // sabe donde esta la BD
