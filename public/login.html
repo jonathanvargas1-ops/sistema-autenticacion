@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión · Umbral</title>
+  <link rel="stylesheet" href="css/fuentes.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <div class="pagina">
+
+    <!-- ===== Panel azul: el "mapa" del recorrido de la cuenta ===== -->
+    <aside class="mapa">
+      <p class="marca">UMBRAL</p>
+
+      <!-- Cada <li> es una estación.
+           "recorrida" = ya pasaste por ahí (el tramo de línea se pinta rojo).
+           "actual"    = donde estás ahora (anillo amarillo).
+           En la página de registro, "actual" iría en la primera y ninguna sería "recorrida". -->
+      <ol class="recorrido" aria-label="Recorrido de tu cuenta">
+        <li class="estacion recorrida">
+          <span class="nombre">Registro</span>
+          <span class="detalle">Creas tu cuenta</span>
+        </li>
+        <li class="estacion recorrida">
+          <span class="nombre">Verificación</span>
+          <span class="detalle">Confirmas tu correo</span>
+        </li>
+        <li class="estacion actual" aria-current="step">
+          <span class="nombre">Inicio de sesión</span>
+          <span class="detalle">Estás aquí</span>
+          <!-- Ramal a 45°: el camino alternativo si olvidaste la contraseña -->
+          <span class="ramal"><a href="#">Recuperar contraseña</a></span>
+        </li>
+        <li class="estacion">
+          <span class="nombre">Tu cuenta</span>
+          <span class="detalle">Sesión segura</span>
+        </li>
+      </ol>
+
+      <p class="nota">Sistema de autenticación · proyecto de portafolio</p>
+    </aside>
+
+    <!-- ===== Lado claro: el formulario ===== -->
+    <main class="zona-formulario">
+      <div class="formulario">
+        <h1>Entra a tu cuenta</h1>
+        <p class="subtitulo">Usa el correo con que te registraste.</p>
+
+        <!-- Por ahora no está conectado al servidor (eso es la fase 4) -->
+        <form action="/login" method="post">
+
+          <div class="campo">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email"
+                   placeholder="tucorreo@mail.com" autocomplete="email" required>
+          </div>
+
+          <div class="campo">
+            <div class="campo-cabecera">
+              <label for="password">Contraseña</label>
+              <a href="#">¿Olvidaste tu contraseña?</a>
+            </div>
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password" required>
+          </div>
+
+          <button type="submit" class="boton boton-principal">
+            Entrar
+            <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h15M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </form>
+
+        <div class="separador"><span>¿Primera vez aquí?</span></div>
+
+        <a href="#" class="boton boton-secundario">Crear cuenta</a>
+      </div>
+    </main>
+
+  </div>
+
+</body>
+</html>

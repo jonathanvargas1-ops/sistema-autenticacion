@@ -1,0 +1,514 @@
+/* =========================================================
+   Umbral · estilos compartidos (login, registro, recuperación...)
+   Idea: el recorrido de la cuenta dibujado como una línea de metro.
+   ========================================================= */
+
+/* ===== 1. Colores y medidas (cámbialos aquí y cambian en todo el sitio) ===== */
+:root {
+  --azul-noche: #0B1230;     /* fondo del panel del mapa */
+  --porcelana: #EEF1F7;      /* fondo del lado del formulario (blanco porcelana frío) */
+  --linea-suave: #D3D9E6;    /* líneas finas sobre porcelana */
+  --linea-pendiente: #2E3866; /* tramo de la línea que todavía no recorres */
+  --blanco: #FFFFFF;
+  --escarlata: #E21D2D;      /* la línea principal y el botón principal */
+  --escarlata-oscuro: #C4161F;
+  --cobalto: #1E5BFF;        /* foco de los campos y el ramal */
+  --cobalto-texto: #1543C9;  /* enlaces sobre fondo claro */
+  --ambar: #FFC20E;          /* SOLO la estación actual */
+  --verde: #22B14C;          /* SOLO mensajes de éxito */
+
+  --texto: #0B1230;
+  --texto-suave: #4A5578;
+  --texto-sobre-azul: #AEB6CC;
+  --nota-sobre-azul: #8C96B5;
+
+  --radio: 8px;
+  --fuente-titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --fuente-texto: "Barlow", system-ui, sans-serif;
+}
+
+/* ===== 2. Base ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-color: var(--texto-suave) var(--porcelana);
+}
+
+body {
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--porcelana);
+  caret-color: var(--escarlata);
+}
+
+/* Color del texto cuando lo seleccionas con el mouse */
+::selection {
+  background: var(--ambar);
+  color: var(--azul-noche);
+}
+
+/* ===== 3. Estructura: mapa a la izquierda, formulario a la derecha ===== */
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(360px, 42%) 1fr;
+  min-height: 100vh;
+}
+
+/* ===== 4. Panel del mapa ===== */
+.mapa {
+  background: var(--azul-noche);
+  color: var(--porcelana);
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+.marca {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.75rem;
+  letter-spacing: 0.08em;
+}
+
+.nota {
+  font-size: 0.875rem;
+  color: var(--nota-sobre-azul);
+}
+
+/* --- La línea con sus estaciones --- */
+.recorrido {
+  list-style: none;
+  position: relative;
+  padding-left: 64px;
+}
+
+/* La línea vertical completa, en azul apagado (lo que falta por recorrer) */
+.recorrido::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 17px;
+  bottom: 35px;
+  width: 8px;
+  border-radius: 4px;
+  background: var(--linea-pendiente);   /* el tramo que aún no recorres */
+}
+
+.estacion {
+  position: relative;
+  padding-bottom: 96px;
+}
+
+.estacion:last-child {
+  padding-bottom: 0;
+}
+
+/* Tramo rojo desde una estación "recorrida" hasta la siguiente.
+   Al cargar se dibuja de arriba hacia abajo, uno tras otro,
+   y termina justo en la estación actual. */
+.estacion.recorrida::after {
+  content: "";
+  position: absolute;
+  left: -51px;          /* centrado bajo el anillo */
+  top: 17px;            /* parte en el centro del anillo */
+  width: 8px;
+  height: 100%;         /* llega al centro del anillo siguiente */
+  border-radius: 4px;
+  background: var(--escarlata);
+  animation: trazar-vertical 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.estacion.recorrida + .estacion.recorrida::after {
+  animation-delay: 0.45s;   /* el segundo tramo parte después del primero */
+}
+
+@keyframes trazar-vertical {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+/* El anillo de cada estación */
+.estacion::before {
+  content: "";
+  z-index: 1;           /* queda encima de los tramos de línea */
+  position: absolute;
+  left: -64px;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--porcelana);
+  border: 7px solid var(--escarlata);
+}
+
+/* La estación donde estás: más grande y en ámbar */
+.estacion.actual::before {
+  z-index: 2;           /* queda encima del ramal */
+  left: -68px;
+  top: -4px;
+  width: 42px;
+  height: 42px;
+  background: var(--ambar);
+  border-color: var(--porcelana);
+}
+
+.nombre {
+  display: block;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.625rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.detalle {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--texto-sobre-azul);
+}
+
+.actual .detalle {
+  color: var(--ambar);
+  font-weight: 600;
+}
+
+/* El ramal a 45° hacia "Recuperar contraseña" */
+.ramal {
+  position: absolute;
+  z-index: 1;
+  left: -47px;          /* centro del anillo de la estación */
+  top: 17px;
+  padding: 50px 0 0 80px;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none; /* la caja del ramal no se puede clickear... */
+}
+
+/* ...solo el texto, que es el enlace */
+.ramal a {
+  pointer-events: auto;
+  color: #9DB8FF;
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.ramal a:hover {
+  color: var(--porcelana);
+  text-decoration: underline;
+}
+
+.ramal::before {        /* el tramo de línea en diagonal */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 80px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--cobalto);
+  transform-origin: 0 50%;
+  transform: rotate(45deg);
+}
+
+.ramal::after {         /* la estación chica al final del ramal */
+  content: "";
+  position: absolute;
+  left: 47px;
+  top: 47px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--porcelana);
+  border: 5px solid var(--cobalto);
+}
+
+/* ===== 5. Lado del formulario ===== */
+.zona-formulario {
+  display: grid;
+  place-items: center;
+  padding: 56px 24px;
+}
+
+.formulario {
+  width: 100%;
+  max-width: 420px;
+}
+
+h1 {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 4vw, 3.25rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin-bottom: 12px;
+}
+
+.subtitulo {
+  font-size: 1.0625rem;
+  color: var(--texto-suave);
+  margin-bottom: 36px;
+}
+
+/* --- Campos --- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.campo-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+input {
+  height: 52px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 1.0625rem;
+  color: var(--texto);
+  background: var(--blanco);
+  border: 2px solid var(--azul-noche);
+  border-radius: var(--radio);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input::placeholder {
+  color: #6B7390;
+}
+
+/* Cuando el usuario está escribiendo en el campo */
+input:focus {
+  border-color: var(--cobalto);
+  box-shadow: 0 0 0 4px rgba(30, 91, 255, 0.18);
+}
+
+/* Cuando el navegador detecta un dato inválido (ej. correo sin @) */
+input:user-invalid {
+  border-color: var(--escarlata);
+}
+
+/* --- Enlaces --- */
+a {
+  color: var(--cobalto-texto);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--azul-noche);
+}
+
+.campo-cabecera a {
+  font-size: 0.9rem;
+}
+
+/* --- Botones (sirven para <button> y para <a>) --- */
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 54px;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  border-radius: var(--radio);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.1s;
+}
+
+.boton:active {
+  transform: translateY(1px);
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.boton-principal {
+  margin-top: 30px;
+  color: var(--blanco);
+  background: var(--escarlata);
+  border: none;
+}
+
+.boton-principal:hover {
+  background: var(--escarlata-oscuro);
+}
+
+.boton-secundario {
+  color: var(--azul-noche);
+  background: transparent;
+  border: 2px solid var(--azul-noche);
+}
+
+.boton-secundario:hover {
+  color: var(--porcelana);
+  background: var(--azul-noche);
+}
+
+/* La flecha del botón: se mueve un poco al pasar el mouse */
+.flecha {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+
+.boton:hover .flecha {
+  transform: translateX(4px);
+}
+
+/* Anillo visible al navegar con el teclado (tecla Tab) */
+.boton:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--cobalto);
+  outline-offset: 3px;
+}
+
+/* --- Separador "¿Primera vez aquí?" --- */
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 32px 0 18px;
+  font-size: 0.95rem;
+  color: var(--texto-suave);
+}
+
+.separador::before,
+.separador::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--linea-suave);
+}
+
+/* ===== 6. Celular: el mapa pasa a ser una franja arriba ===== */
+@media (max-width: 820px) {
+  .pagina {
+    grid-template-columns: 1fr;
+  }
+
+  .mapa {
+    padding: 20px 20px 24px;
+    gap: 20px;
+  }
+
+  .marca {
+    font-size: 1.375rem;
+  }
+
+  .nota,
+  .detalle,
+  .ramal {
+    display: none;
+  }
+
+  /* La línea se pone horizontal */
+  .recorrido {
+    display: flex;
+    padding-left: 0;
+  }
+
+  .recorrido::before {
+    left: 12.5%;          /* del centro de la 1ª estación... */
+    right: 12.5%;         /* ...al centro de la última */
+    top: 11px;
+    bottom: auto;
+    width: auto;
+    height: 6px;
+  }
+
+  /* Los tramos rojos ahora van de izquierda a derecha */
+  .estacion.recorrida::after {
+    left: 50%;
+    top: 11px;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    animation-name: trazar-horizontal;
+  }
+
+  @keyframes trazar-horizontal {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+  }
+
+  .estacion {
+    flex: 1;
+    padding: 44px 4px 0;
+    text-align: center;
+  }
+
+  .estacion::before {
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    border-width: 6px;
+    transform: translateX(-50%);
+  }
+
+  .estacion.actual::before {
+    left: 50%;
+    top: -4px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .nombre {
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+
+  .actual .nombre {
+    color: var(--ambar);
+  }
+
+  .zona-formulario {
+    padding: 40px 20px 56px;
+    place-items: start center;
+  }
+}
+
+/* Si la persona pidió menos animaciones en su sistema, no se anima nada */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
