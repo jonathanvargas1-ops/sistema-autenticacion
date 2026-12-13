@@ -6,6 +6,11 @@ const PUERTO = 8000;
 
 app.use(express.json());
 
+
+const authRoutes = require('./src/routes/auth.routes');  // traer el archivo de rutas
+app.use('/api/auth', authRoutes);                         // engancharlo al servidor
+
+
 app.get('/',(req, res) =>{
     res.send('funcionando api de autenticacion ')
 });
