@@ -1,0 +1,40 @@
+const bcrypt = require('bcryptjs');
+const prisma = require('../lib/prisma');/* se traen los archivos a otulizar  */
+
+/* llegan los datos del formulario  */
+async function registrar_cliente(datos){
+    const { nombre, email, contraseña} = datos;
+
+/* estos if son los filtros para que los dato que llegan este correctsos  */
+if(!nombre || !email || !contraseña){
+    throw new Error ('Faltan datos: nombre, email y contraseña son obligatorios')
+
+    }
+
+    if(!email.includes('@')){
+        throw new Error('El email no tiene un formato válido');
+    }
+    if(contraseña.length < 8){
+         throw new Error('La contraseña debe tener al menos 8 caracteres');
+    }
+/* findUnique es parabuscar una columna especifica en la base de datos , primsa basicamente 
+realiza una consulta  */
+    const cliente_existente = await prisma.cliente.findUnique({where:{email: email }});
+if(cliente_existente){
+    throw new Error ('este email ya esta registrado ');
+}
+
+const constrseña_hash = await bcrypt.hash(contraseña,10); /* llamo a la librerio que declare arriba, y uso su funcion para hashear  */
+
+const cliente = await prisma.cliente.create({
+    data:{nombre, email, passwordHash: constrseña_hash},
+
+});
+
+return {id:cliente.id, nombre: cliente.nombre, email: cliente.email};
+
+
+    }
+
+    module.exports = {registrar_cliente}
+
