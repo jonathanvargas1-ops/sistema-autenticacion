@@ -5,6 +5,8 @@ const app= express();/* app es el servidor , pero genreal lo llamann app  */
 const PUERTO = 8000;
 
 app.use(express.json());
+const cookieParser = require('cookie-parser');  // traer la librería
+app.use(cookieParser());                         // activarla: ahora req.cookies tiene las cookies
 
 
 const authRoutes = require('./src/routes/auth.routes');  // traer el archivo de rutas
