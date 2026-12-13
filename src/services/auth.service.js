@@ -17,7 +17,7 @@ if(!nombre || !email || !contraseña){
     if(contraseña.length < 8){
          throw new Error('La contraseña debe tener al menos 8 caracteres');
     }
-/* findUnique es parabuscar una columna especifica en la base de datos , primsa basicamente 
+/* findUnique es para buscar una columna especifica en la base de datos , primsa basicamente 
 realiza una consulta  */
     const cliente_existente = await prisma.cliente.findUnique({where:{email: email }});
 if(cliente_existente){
