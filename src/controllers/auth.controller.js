@@ -1,4 +1,4 @@
-const {registrar_cliente} = require('../service/auth.service');
+const {registrar_cliente} = require('../services/auth.service');
 
 async function registro(req, res){
 
