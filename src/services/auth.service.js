@@ -24,10 +24,10 @@ if(cliente_existente){
     throw new Error ('este email ya esta registrado ');
 }
 
-const constrseña_hash = await bcrypt.hash(contraseña,10); /* llamo a la librerio que declare arriba, y uso su funcion para hashear  */
+const contrseña_hash = await bcrypt.hash(contraseña,10); /* llamo a la librerio que declare arriba, y uso su funcion para hashear  */
 
 const cliente = await prisma.cliente.create({
-    data:{nombre, email, passwordHash: constrseña_hash},
+    data:{nombre, email, passwordHash: contrseña_hash},
 
 });
 
@@ -36,5 +36,25 @@ return {id:cliente.id, nombre: cliente.nombre, email: cliente.email};
 
     }
 
-    module.exports = {registrar_cliente}
+async function iniciar_sesion(datos){
+    const {email, contraseña }= datos;/* el login busca y compara la contraseña con el hash  */
+
+if (!email || ! contraseña){
+
+throw new Error ('faltan datos: Email y contaseña son obligatorios');
+}/* verificar que lleguen los datos */
+
+const cliente = await prisma.cliente.findUnique({where:{email:email}});
+if(!cliente){
+    throw new Error ('Email o contraseña son incorrectos');
+}
+const contraseña_correcta = await bcrypt.compare(contraseña,cliente.passwordHash);
+if(!contraseña_correcta){
+    throw new Error('Email o contraseña son incorrectos');
+}
+return { id: cliente.id, nombre: cliente.nombre, email: cliente.email };
+
+}
+
+    module.exports = { registrar_cliente, iniciar_sesion };
 
