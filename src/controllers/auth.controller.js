@@ -1,5 +1,4 @@
-const { registrar_cliente, iniciar_sesion } = require('../services/auth.service');
-async function registro(req, res){
+const { registrar_cliente, iniciar_sesion, obtener_perfil } = require('../services/auth.service');async function registro(req, res){
 
     try{
 
@@ -28,6 +27,22 @@ async function login(req, res){
         res.status(401).json({ error: error.message });
     }
 }
+/* perfil: solo llega aquí si el guardia dejó pasar */
+async function perfil(req, res){
+    try{
+        const cliente = await obtener_perfil(req.cliente.id);   // req.cliente lo anotó el guardia
+        res.status(200).json({ cliente: cliente });
+    }catch (error){
+        console.log(error);
+        res.status(404).json({ error: error.message });
+    }
+}
+
+/* logout: borra la cookie (quitarse la pulsera) */
+function logout(req, res){
+    res.clearCookie('token', { httpOnly: true, sameSite: 'strict' });
+    res.status(200).json({ mensaje: 'Sesión cerrada' });
+}
 
 
-module.exports = { registro, login };
+module.exports = { registro, login, perfil, logout };

@@ -64,6 +64,21 @@ return {
     };
 
 }
+/* perfil: busca al cliente por su id (el id viene del token) */
+async function obtener_perfil(id){
+    const cliente = await prisma.cliente.findUnique({ where: { id: id } });
+    if(!cliente){
+        throw new Error('Cliente no encontrado');
+    }
 
-    module.exports = { registrar_cliente, iniciar_sesion };
+    return {
+        id: cliente.id,
+        nombre: cliente.nombre,
+        email: cliente.email,
+        tipo: cliente.tipo,
+        emailVerificado: cliente.emailVerificado
+    };
+}
+
+   module.exports = { registrar_cliente, iniciar_sesion, obtener_perfil };
 
