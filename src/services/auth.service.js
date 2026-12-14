@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const prisma = require('../lib/prisma');/* se traen los archivos a otulizar  */
+const jwt = require('jsonwebtoken');
 
 /* llegan los datos del formulario  */
 async function registrar_cliente(datos){
@@ -52,7 +53,15 @@ const contraseña_correcta = await bcrypt.compare(contraseña,cliente.passwordHa
 if(!contraseña_correcta){
     throw new Error('Email o contraseña son incorrectos');
 }
-return { id: cliente.id, nombre: cliente.nombre, email: cliente.email };
+const token = jwt.sign(
+        { id: cliente.id, tipo: cliente.tipo },   // lo que va escrito en la pulsera
+        process.env.JWT_SECRET,                    // la clave para firmarla
+        { expiresIn: '1h' }                        // cuánto dura
+    );
+return {
+        cliente: { id: cliente.id, nombre: cliente.nombre, email: cliente.email },
+        token: token
+    };
 
 }
 
